@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-25T21:41:15.930289+03:30",
+  "partial_test_mode": false,
+  "record_files": 7640,
+  "validated_files": 7640,
+  "expected_records": 7640,
+  "datasets": 20,
+  "seeds": 5,
+  "seed_values": [
+    13,
+    21,
+    42,
+    87,
+    123
+  ],
+  "models": [
+    "hybrid_corrected",
+    "matched_no_type_proxy",
+    "generic_stack",
+    "no_dependency",
+    "no_adaptive",
+    "no_mlp",
+    "nbem_prop",
+    "random_forest"
+  ],
+  "no_errors": true,
+  "coverage_complete": true,
+  "full_20x20_verified_with_source_data": false,
+  "source_code_sha256": "e4450228a1ebd6b62e305dd58bdc59c89be19a93730df0e7ee4231bd23442145",
+  "data_sha256_verified": true,
+  "file_inventory_sha256": "f8372bfc02f74e8f9c9549df4842f886c46967cd7c8fa0409beee7b9672825e0",
+  "errors": [],
+  "scientific_note": "File consistency/CV checks do not establish causal novelty, AutoTFS equivalence, MLP convergence, or superiority."
+}

@@ -1,0 +1,10 @@
+# Preserve SHA-256 of original scientific run files across Windows/Git checkout.
+/code/run_repaired.py -text
+/code/repaired_models.py -text
+/code/run_stage1_compat.py -text
+/code/nbem_article_experiments_v4_EXACT_USED.py -text
+/code/dataset_config_v4_bank_corrected_final.json -text
+/provenance/*.json -text
+/results/summary/*.csv -text
+/assets/**/*.zip binary
+*.bat text eol=crlf

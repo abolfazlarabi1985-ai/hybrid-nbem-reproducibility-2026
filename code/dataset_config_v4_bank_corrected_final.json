@@ -1,0 +1,265 @@
+{
+  "use_canonical_20": true,
+  "requested_folds": 10,
+  "seeds": [
+    13,
+    21,
+    42,
+    87,
+    123
+  ],
+  "n_bins": 5,
+  "mlp_max_iter": 300,
+  "dataset_overrides": {
+    "abalone": {
+      "target_candidates": [
+        "Rings",
+        "rings",
+        "target",
+        "class"
+      ]
+    },
+    "bank_marketing": {
+      "target_candidates": [
+        "y",
+        "deposit",
+        "target",
+        "class",
+        "label"
+      ],
+      "drop_feature_candidates": [
+        "duration"
+      ]
+    },
+    "car_evaluation": {
+      "target_candidates": [
+        "class",
+        "Class",
+        "target",
+        "label",
+        "evaluation"
+      ]
+    },
+    "cardiotocography": {
+      "target_candidates": [
+        "NSP",
+        "nsp",
+        "fetal_health",
+        "target"
+      ],
+      "alternative_target_candidates": [
+        "CLASS",
+        "class",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "AD",
+        "DE",
+        "LD",
+        "FS",
+        "SUSP"
+      ]
+    },
+    "chronic_kidney_disease": {
+      "target_candidates": [
+        "classification",
+        "class",
+        "target",
+        "label"
+      ],
+      "drop_feature_candidates": [
+        "id",
+        "ID",
+        "record_id",
+        "recordid"
+      ]
+    },
+    "cirrhosis_patient_survival_prediction_dataset_1": {
+      "target_candidates": [
+        "Status",
+        "status",
+        "target",
+        "class",
+        "label"
+      ],
+      "drop_feature_candidates": [
+        "ID",
+        "id",
+        "record_id",
+        "recordid"
+      ]
+    },
+    "credit_approval": {
+      "target_candidates": [
+        "class",
+        "Class",
+        "target",
+        "label",
+        "approved"
+      ]
+    },
+    "diabetes_130_us_hospitals_for_years_1999_2008": {
+      "target_candidates": [
+        "readmitted",
+        "Readmitted",
+        "readmission"
+      ],
+      "forbidden_targets": [
+        "change"
+      ],
+      "group_column_candidates": [
+        "patient_nbr",
+        "patient_number",
+        "patient_id"
+      ],
+      "drop_feature_candidates": [
+        "encounter_id",
+        "patient_nbr",
+        "patient_number",
+        "patient_id"
+      ]
+    },
+    "dry_bean_dataset": {
+      "target_candidates": [
+        "Class",
+        "class",
+        "target",
+        "label"
+      ]
+    },
+    "ecoli": {
+      "target_candidates": [
+        "class",
+        "Class",
+        "target",
+        "label"
+      ],
+      "drop_feature_candidates": [
+        "sequence_name",
+        "Sequence_Name",
+        "sequence",
+        "id"
+      ]
+    },
+    "glass_identification": {
+      "target_candidates": [
+        "Type",
+        "type",
+        "class",
+        "target",
+        "label"
+      ],
+      "drop_feature_candidates": [
+        "id",
+        "ID",
+        "Id",
+        "record_id",
+        "recordid"
+      ]
+    },
+    "haberman_s_survival": {
+      "target_candidates": [
+        "survival_status",
+        "status",
+        "class",
+        "target",
+        "label"
+      ]
+    },
+    "heart_disease": {
+      "target_candidates": [
+        "target",
+        "num",
+        "class",
+        "label",
+        "condition"
+      ]
+    },
+    "heart_failure_clinical_records": {
+      "target_candidates": [
+        "DEATH_EVENT",
+        "death_event",
+        "target",
+        "class",
+        "label"
+      ]
+    },
+    "hepatitis": {
+      "target_candidates": [
+        "class",
+        "Class",
+        "target",
+        "label"
+      ]
+    },
+    "ilpd_indian_liver_patient_dataset": {
+      "target_candidates": [
+        "Selector",
+        "selector",
+        "class",
+        "target",
+        "label",
+        "Dataset",
+        "dataset"
+      ]
+    },
+    "internet_advertisements": {
+      "target_candidates": [
+        "class",
+        "Class",
+        "target",
+        "label",
+        "ad"
+      ]
+    },
+    "mushroom": {
+      "target_candidates": [
+        "class",
+        "Class",
+        "target",
+        "label",
+        "poisonous"
+      ]
+    },
+    "predict_students_dropout_and_academic_success": {
+      "target_candidates": [
+        "Target",
+        "target",
+        "status",
+        "class",
+        "label"
+      ]
+    },
+    "productivity_prediction_of_garment_employees": {
+      "target_candidates": [
+        "actual_productivity",
+        "Actual_Productivity",
+        "target"
+      ],
+      "target_transform": {
+        "type": "fixed_bins",
+        "bins": [
+          "-inf",
+          0.5,
+          0.75,
+          "inf"
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      }
+    }
+  },
+  "reference_seed": 42,
+  "experiment_revision": "v4_final_revision_bank_duration_excluded",
+  "output_notes": {
+    "target_whitespace_normalization": "Applied in memory before target analysis.",
+    "identifier_columns": "Explicitly removed for CKD, cirrhosis, E. coli, and glass.",
+    "unknown_categorical_encoding": "0 reserved for unseen categories; known categories shifted to 1..K."
+  },
+  "final_revision_protocol_note": "Bank Marketing: duration is excluded from predictors; corrected ablation/reference-seed analyses use seed 42."
+}

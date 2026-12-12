@@ -1,0 +1,157 @@
+[
+  {
+    "dataset": "abalone",
+    "rows": 4177,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "bank_marketing",
+    "rows": 45211,
+    "group_column": null,
+    "dropped_columns": [
+      "duration"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "car_evaluation",
+    "rows": 1728,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "cardiotocography",
+    "rows": 2126,
+    "group_column": null,
+    "dropped_columns": [
+      "CLASS"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "chronic_kidney_disease",
+    "rows": 400,
+    "group_column": null,
+    "dropped_columns": [
+      "id"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "cirrhosis_patient_survival_prediction_dataset_1",
+    "rows": 418,
+    "group_column": null,
+    "dropped_columns": [
+      "ID"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "credit_approval",
+    "rows": 690,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "diabetes_130_us_hospitals_for_years_1999_2008",
+    "rows": 101766,
+    "group_column": "patient_nbr",
+    "dropped_columns": [
+      "encounter_id",
+      "patient_nbr"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "dry_bean_dataset",
+    "rows": 13611,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "ecoli",
+    "rows": 336,
+    "group_column": null,
+    "dropped_columns": [
+      "sequence_name"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "glass_identification",
+    "rows": 214,
+    "group_column": null,
+    "dropped_columns": [
+      "id"
+    ],
+    "critical_issues": []
+  },
+  {
+    "dataset": "haberman_s_survival",
+    "rows": 306,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "heart_disease",
+    "rows": 303,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "heart_failure_clinical_records",
+    "rows": 299,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "hepatitis",
+    "rows": 155,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "ilpd_indian_liver_patient_dataset",
+    "rows": 583,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "internet_advertisements",
+    "rows": 3279,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "mushroom",
+    "rows": 8124,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "predict_students_dropout_and_academic_success",
+    "rows": 4424,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  },
+  {
+    "dataset": "productivity_prediction_of_garment_employees",
+    "rows": 1197,
+    "group_column": null,
+    "dropped_columns": [],
+    "critical_issues": []
+  }
+]

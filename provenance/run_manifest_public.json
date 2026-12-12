@@ -1,0 +1,42 @@
+{
+  "sources": {
+    "run_repaired.py": "e4450228a1ebd6b62e305dd58bdc59c89be19a93730df0e7ee4231bd23442145",
+    "repaired_models.py": "5c9f342ae3f120bdd59671800aeb1b53c9f939e9e581327607c670d46c33fed8",
+    "run_stage1_compat.py": "2cc16e5aa37161fb77d5412effd50c6bb178285073da9cffa1b12aa0b242fc96",
+    "nbem_article_experiments_v4_EXACT_USED.py": "1560fe819ca698867442525b65c8e34b45cd2e6c4809344a5e5e050e5fd2d886",
+    "dataset_config_v4_bank_corrected_final.json": "5b516162147ff3893fbfa5ffe92222b7a9df5a69e77119d45b9824a3be7a5339"
+  },
+  "arguments": {
+    "data_root": "[ABSOLUTE_WINDOWS_PATH_OMITTED]",
+    "output": "[ABSOLUTE_WINDOWS_PATH_OMITTED]",
+    "config": "[ABSOLUTE_WINDOWS_PATH_OMITTED]",
+    "datasets": "all",
+    "models": "hybrid_corrected,matched_no_type_proxy,generic_stack,no_dependency,no_adaptive,no_mlp,nbem_prop,random_forest",
+    "seeds": "13,21,42,87,123",
+    "outer_folds": 10,
+    "inner_folds": 3,
+    "mlp_iter": 300,
+    "n_bins": 5,
+    "max_mlp_features": 100000,
+    "max_outer_folds": 0
+  },
+  "python": "3.10.11",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2"
+  },
+  "scientific_status": "REVIEW_REQUIRED__NOT_PUBLISHED",
+  "pilot": true,
+  "model_qualification": {
+    "nbem_prop": "historical proportion-weighted proxy, not original NBEM+AutoTFS",
+    "matched_no_type_proxy": "not strict parameter-count matched",
+    "generic_stack": "conventional three-branch baseline, not exact capacity match"
+  },
+  "publication_metadata": {
+    "is_sanitized_copy": true,
+    "original_run_manifest_sha256": "621253b0b2876c8cae140a27a7c55bb657ad68d2bee92f19edef3fe16cebb72e",
+    "use_raw_manifest_from_results_archives_for_verification": true
+  }
+}

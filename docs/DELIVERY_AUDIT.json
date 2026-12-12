@@ -1,0 +1,34 @@
+{
+  "scope": "corrected five-seed experiment only; 20 datasets, 8 methods, 7,640 fold records",
+  "source_material": "original supplied real server RAR archives and original repaired research code ZIP",
+  "original_scientific_source_files": 5,
+  "original_scientific_source_hashes_match_actual_run_manifest": true,
+  "original_csv_datasets": 20,
+  "original_csv_sha256_match_recorded_manifest": true,
+  "original_fold_json_records": 7640,
+  "independent_recomputation_of_recorded_fold_prediction_metrics": "passed for all 7,640 records in current analysis environment",
+  "independent_statistical_tables": {
+    "per_dataset_model_rows": 160,
+    "overall_model_rows": 8,
+    "paired_wilcoxon_holm_rows": 14,
+    "recomputed_from_fold_records_matching_server_tables": true
+  },
+  "software_tests_passed": 10,
+  "additional_smoke_test": "one dataset / one outer fold / all 8 models completed using max_iter=5 for software verification only; NOT a publication experiment",
+  "upload_archiver_test": {
+    "real_fold_and_report_input_files": 7648,
+    "result_archives_generated": 22,
+    "max_archive_mib": 18,
+    "zip_hashes_and_members_verified": true,
+    "all_7640_original_folds_restored_and_reanalyzed_against_server_tables": true,
+    "dataset_archive_test": "all 20 original CSVs compressed into one independent 5.51 MiB ZIP and byte-for-byte SHA256 checked"
+  },
+  "limitations": [
+    "No independent full five-seed machine-learning training rerun was performed for this delivery.",
+    "Independent CV fold-index reconstruction using the exact original scikit-learn 1.7.2 environment was reported successful by the original server, but has not been repeated here under that identical environment.",
+    "The final new-journal manuscript is not yet frozen; all its eventual numerical statements must be mapped to this exact five-seed protocol.",
+    "Dataset redistribution rights/privacy require an author-side check before public CSV upload.",
+    "NBEM-prop is not a verified original NBEM+AutoTFS implementation; no overall superiority over Random Forest or generic stacking is established."
+  ],
+  "status": "scientific code and real statistical results verified; asset archives must be uploaded by repository owner before self-contained public reproduction claim"
+}
