@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Publish and restore exact five-seed inputs/outputs as browser-safe ZIP archives.
+"""Verify and restore the exact original five-seed result and dataset archives.
 
-This tool NEVER retrains a model or edits source datasets/results. Each ZIP
-contains normal files at portable paths and is independently extractable.
-The manifest carries SHA-256 for every original file and every ZIP archive.
+The published study uses three-volume RAR results and one dataset RAR,
+identified by original-byte SHA-256 digests. No model training is performed.
+Legacy independent-ZIP packaging support is retained for archive unit tests.
 """
 from __future__ import annotations
 import argparse
@@ -15,6 +15,9 @@ from pathlib import Path, PurePosixPath
 import re
 import sys
 import zipfile
+import shutil
+import subprocess
+import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 EXPECTED_MODELS = (
@@ -254,6 +257,158 @@ def restore(args):
     print('RUN ROOT:',destination/'results'/'five_seed',flush=True)
 
 
+
+# Immutable checksums of the actual RAR files published in the repository
+# snapshot hybrid-nbem-reproducibility-2026-main.zip (12 December 2026).
+# Multipart result volumes are a SINGLE WinRAR archive, not three standalone RARs.
+RAR_INPUTS = (
+    ('assets/data/local_data.rar', 5135581,
+     'e4cb3645b245edf9b95d11839e2db78ee17686d77bb2f78427fce2ecdf9dd450'),
+    ('assets/results/REPAIRED_FIVE_SEEDS_20261107.part1.rar', 89128960,
+     '6a3138ec09e85c0f879324cb5a678dc3e95263d2379c5080da13cf39363dc0ad'),
+    ('assets/results/REPAIRED_FIVE_SEEDS_20261107.part2.rar', 89128960,
+     'd6a86e386c89d2affa3bf4a012f59435e1b6e70a74881d95962940f944bce0f0'),
+    ('assets/results/REPAIRED_FIVE_SEEDS_20261107.part3.rar', 68489990,
+     '0496875c37dec060a33e29abd11855097e0e6c4028e6a19a83ef2cdfafd4c734'),
+)
+
+
+def verify_rar_archives():
+    """Authenticate all four uploaded RAR volumes without extracting them."""
+    for name, size, expected in RAR_INPUTS:
+        p = REPO / name
+        if not p.is_file():
+            raise FileNotFoundError('Missing published RAR file: ' + name)
+        if p.stat().st_size != size:
+            raise RuntimeError('RAR size mismatch: ' + name)
+        if digest(p) != expected:
+            raise RuntimeError('RAR SHA-256 mismatch: ' + name)
+        print('VERIFIED RAR', name, flush=True)
+    print('PASS: four exact uploaded RAR volumes are authenticated.', flush=True)
+    print('NOTE: This checks archived bytes, not the independent fold metrics.', flush=True)
+
+
+def find_extractor():
+    """Find a CLI RAR extractor; no Python package or model dependency needed."""
+    probes=[]
+    if os.name=='nt':
+        for key in ('ProgramFiles','ProgramFiles(x86)','ProgramW6432'):
+            base=os.environ.get(key)
+            if base:
+                probes.extend([(Path(base)/'WinRAR'/'WinRAR.exe','winrar'),
+                               (Path(base)/'WinRAR'/'UnRAR.exe','unrar'),
+                               (Path(base)/'7-Zip'/'7z.exe','7z')])
+    for name,kind in (('WinRAR.exe','winrar'),('UnRAR.exe','unrar'),
+                      ('unrar','unrar'),('7z.exe','7z'),('7z','7z'),
+                      ('7zz','7z'),('7za','7z'),('unar','unar')):
+        resolved=shutil.which(name)
+        if resolved:probes.append((Path(resolved),kind))
+    for executable,kind in probes:
+        if executable.is_file():return str(executable),kind
+    raise RuntimeError('RAR extraction requires WinRAR, UnRAR, or 7-Zip. '
+                       'On Windows, install WinRAR or 7-Zip; verification alone '
+                       '(verify-archives) needs no extractor.')
+
+
+def extract_rar(archive:Path,target:Path,extractor):
+    executable,kind=extractor
+    target.mkdir(parents=True,exist_ok=True)
+    if kind=='winrar':
+        # WinRAR x restores the paths contained in the archive.
+        cmd=[executable,'x','-y','-idq',str(archive),str(target)+os.sep]
+    elif kind=='unrar':
+        cmd=[executable,'x','-y','-idq',str(archive),str(target)+os.sep]
+    elif kind=='7z':
+        cmd=[executable,'x','-y','-o'+str(target),str(archive)]
+    else:  # unar: -o <output directory>
+        cmd=[executable,'-force-overwrite','-o',str(target),str(archive)]
+    print('EXTRACT',archive.name,flush=True)
+    subprocess.run(cmd,check=True)
+
+
+def verify_restored_material(run_dir:Path,data_dir:Path):
+    """Verify source files, dataset bytes, and fold inventory after extraction."""
+    published=json_read(REPO/'provenance'/'run_manifest_public.json')
+    rp=run_dir/'run_manifest.json'
+    if not rp.is_file():raise RuntimeError('run_manifest.json missing from results RAR')
+    expected_manifest=published['publication_metadata']['original_run_manifest_sha256']
+    if digest(rp)!=expected_manifest:
+        raise RuntimeError('Original run_manifest.json SHA-256 mismatch')
+    run=json_read(rp)
+    if run.get('sources')!=published['sources']:
+        raise RuntimeError('Original code provenance mismatch')
+    for name,expected in published['sources'].items():
+        p=REPO/'code'/name
+        if not p.is_file() or digest(p)!=expected:
+            raise RuntimeError('Changed original scientific source: '+name)
+    hashes=json_read(REPO/'provenance'/'dataset_hashes.json')
+    in_run=json_read(run_dir/'dataset_hashes.json')
+    if hashes!=in_run or len(hashes)!=20:
+        raise RuntimeError('Dataset digest manifests disagree')
+    csvs=list((data_dir/'datasets'/'processed').glob('*/*.csv'))
+    if len(csvs)!=20 or {p.stem for p in csvs}!=set(hashes):
+        raise RuntimeError('Expected exactly 20 original CSV datasets')
+    for i,p in enumerate(sorted(csvs),1):
+        if digest(p)!=hashes[p.stem]:
+            raise RuntimeError('Dataset SHA-256 mismatch: '+str(p))
+    print('PASS: all 20 original dataset SHA-256 digests',flush=True)
+
+    foldfiles=sorted((run_dir/'folds').glob('*.json'))
+    if len(foldfiles)!=7640:
+        raise RuntimeError('Expected 7,640 original fold JSON files, found '+str(len(foldfiles)))
+    coverage=Counter()
+    for p in foldfiles:
+        m=FOLD.fullmatch(p.name)
+        if not m:raise RuntimeError('Unexpected fold filename: '+p.name)
+        ds,mod,seed_s,fold_s=m.groups()
+        seed,fold=int(seed_s),int(fold_s)
+        if ds not in hashes or mod not in EXPECTED_MODELS or seed not in EXPECTED_SEEDS:
+            raise RuntimeError('Invalid dataset/model/seed in '+p.name)
+        if fold<1 or fold>10:raise RuntimeError('Invalid fold number: '+p.name)
+        coverage[(ds,mod,seed)]+=1
+    if len(coverage)!=20*8*5 or any(v not in (2,9,10) for v in coverage.values()):
+        raise RuntimeError('Fold coverage disagrees with expected 20x8x5 protocol')
+    for ds in hashes:
+        for seed in EXPECTED_SEEDS:
+            n={coverage[(ds,model,seed)] for model in EXPECTED_MODELS}
+            if len(n)!=1:raise RuntimeError('Inconsistent folds within dataset/seed: '+ds)
+    for name in ('per_dataset_equal_weight.csv','overall_equal_dataset_means.csv',
+                 'paired_wilcoxon_holm.csv'):
+        actual=run_dir/'ANALYSIS'/name
+        expected=REPO/'results'/'summary'/name
+        if not actual.is_file() or digest(actual)!=digest(expected):
+            raise RuntimeError('Original statistical table differs: '+name)
+    print('PASS: 7,640 held-out files and original statistical-table digests',flush=True)
+    print('NOTE: For independent prediction-metric verification run '
+          'scripts/audit_real_results.py as described in README.',flush=True)
+
+
+def restore_rar(args):
+    verify_rar_archives()
+    destination=Path(args.destination).resolve()
+    data_dir=destination/'data'
+    run_dir=destination/'results'/'five_seed'
+    if data_dir.exists() or run_dir.exists():
+        raise RuntimeError('Destination already has data/results. Choose a new '
+                           '--destination; original files are never overwritten.')
+    extractor=find_extractor()
+    destination.mkdir(parents=True,exist_ok=True)
+    # Use a temporary extraction area; publish into the workspace only after
+    # all digest and coverage checks succeed.
+    with tempfile.TemporaryDirectory(prefix='.rar_restore_',dir=destination) as td:
+        staging=Path(td)
+        extract_rar(REPO/RAR_INPUTS[0][0],staging/'data',extractor)
+        # Extract ONLY volume 1. WinRAR/7-Zip automatically reads volumes 2/3.
+        extract_rar(REPO/RAR_INPUTS[1][0],staging/'results',extractor)
+        source_run=staging/'results'/'REPAIRED_FIVE_SEEDS_20261107'
+        source_data=staging/'data'
+        verify_restored_material(source_run,source_data)
+        run_dir.parent.mkdir(parents=True,exist_ok=True)
+        shutil.move(str(source_run),str(run_dir))
+        shutil.move(str(source_data),str(data_dir))
+    print('RESTORED original results:',run_dir,flush=True)
+    print('RESTORED original datasets:',data_dir,flush=True)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
@@ -265,13 +420,17 @@ def main():
     pk.add_argument('--max-mib',type=float,default=18.0)
     rs=sub.add_parser('restore',help='Verify archive content SHA256 and restore original files')
     rs.add_argument('--destination',default=str(REPO/'workspace'))
-    sub.add_parser('verify-archives',help='Check all ZIPs and manifest, no extracting')
+    sub.add_parser('verify-archives',help='Check the four published RAR parts (or indexed ZIPs)')
     a=p.parse_args()
     if a.command=='pack':
         if not 0.5<=a.max_mib<=24.0: p.error('--max-mib must be between 0.5 and 24 for GitHub browser safety')
         pack(a)
-    elif a.command=='restore':restore(a)
-    else:verify_archive_index()
+    elif a.command=='restore':
+        if (REPO/RAR_INPUTS[1][0]).exists():restore_rar(a)
+        else:restore(a)
+    else:
+        if (REPO/RAR_INPUTS[1][0]).exists():verify_rar_archives()
+        else:verify_archive_index()
 
 if __name__=='__main__':
     try:main()

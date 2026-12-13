@@ -52,7 +52,7 @@ The corrected Hybrid method outperforms `nbem_prop` in both reported F1 averages
 | `results/summary/` | Observed dataset-level, overall and paired statistical tables |
 | `results/figures/` | Figures generated from the observed result tables |
 | `assets/data/` | Distribution location for versioned original dataset archives, subject to source licensing and privacy restrictions |
-| `assets/results/` | Distribution location for original held-out fold records, in independent ZIP archives |
+| `assets/results/` | Distribution location for original held-out fold records, in a three-volume RAR archive |
 
 Two run-hashed scientific dependencies retain their historical filenames (`run_stage1_compat.py` and `nbem_article_experiments_v4_EXACT_USED.py`) because those are the actual modules imported by the evaluated runner. Their presence does not imply that historical experimental results are pooled into this study.
 
@@ -70,15 +70,34 @@ These checks verify the original scientific source hashes and reproduce the reco
 
 ### Verification of original fold-level results
 
-When `assets/archive_manifest.json` and its referenced independent ZIP archives are available, the archive verification workflow is:
+The released assets are the **original archives of the recorded experiment**:
+
+- `assets/data/local_data.rar` (20 processed CSV datasets).
+- `assets/results/REPAIRED_FIVE_SEEDS_20261107.part1.rar`, `.part2.rar`, and `.part3.rar` (one multi-volume RAR archive containing the original 7,640 fold JSON records and run reports).
+
+The exact byte sizes and SHA-256 checksums of all four RAR files are embedded in `scripts/artifact_archives.py`. The archive index from a different ZIP-packaging procedure is **not** required. To authenticate the downloaded archives without extracting them:
 
 ```bash
 python scripts/artifact_archives.py verify-archives
+```
+
+To extract the original records and datasets to standardized locations, **WinRAR, UnRAR, or 7-Zip** must be installed and available to the restoration tool (no model fitting occurs):
+
+```bash
 python scripts/artifact_archives.py restore --destination workspace
 python scripts/audit_real_results.py --results-root workspace/results/five_seed --data-root workspace/data
 ```
 
-This workflow checks archive and file digests, all held-out records, recorded prediction metrics, and the corresponding statistical result tables. If original CSVs are not distributable, omit `--data-root`; the original dataset bytes then cannot be independently verified. The integrity workflow requires archives and the matching `assets/archive_manifest.json`; arbitrary compressed archives without this index are not treated as verified by this tool.
+On Windows, the extractor can be located automatically in common `Program Files` installation paths. Run the restore command from the repository root; all three result RAR parts must remain together in `assets/results/`. The restoration tool reads `part1.rar` and automatically uses parts 2 and 3. It checks the original manifest digest, the five scientific source digests, all 20 dataset digests, the 7,640-fold inventory, and the statistical table digests before it moves the restored files into `workspace/`. The subsequent audit independently recalculates saved prediction metrics and statistical comparisons; it does **not** re-train models.
+
+The initial code-package hash inventory (`DELIVERY_SHA256.csv`) predates a correction to these two maintenance scripts and this README. For unchanged code and records, including the five experiment source files, run:
+
+```bash
+python scripts/verify_delivery.py
+python scripts/verify_summary_only.py
+```
+
+`verify_delivery.py` recognizes harmless CRLF/LF conversion of non-scientific text, while comparing all five scientific source files against their exact original-run hashes without normalization.
 
 For complete fold-index and inner out-of-fold proof reconstruction, using the original scikit-learn 1.7.2 environment:
 
