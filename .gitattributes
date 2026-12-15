@@ -8,3 +8,7 @@
 /results/summary/*.csv -text
 /assets/**/*.zip binary
 *.bat text eol=crlf
+
+# Scientific standalone runner is matched byte-for-byte to the recorded run.
+/code/run_two_standalone.py -text
+/results/ten_model/*.csv -text

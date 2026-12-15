@@ -1,0 +1,83 @@
+{
+  "research_scope": "standalone_control_additions_to_original_eight_model_five_seed_study",
+  "reference_run_manifest_sha256": "621253b0b2876c8cae140a27a7c55bb657ad68d2bee92f19edef3fe16cebb72e",
+  "reference_scientific_source_hashes": {
+    "run_repaired.py": "e4450228a1ebd6b62e305dd58bdc59c89be19a93730df0e7ee4231bd23442145",
+    "repaired_models.py": "5c9f342ae3f120bdd59671800aeb1b53c9f939e9e581327607c670d46c33fed8",
+    "run_stage1_compat.py": "2cc16e5aa37161fb77d5412effd50c6bb178285073da9cffa1b12aa0b242fc96",
+    "nbem_article_experiments_v4_EXACT_USED.py": "1560fe819ca698867442525b65c8e34b45cd2e6c4809344a5e5e050e5fd2d886",
+    "dataset_config_v4_bank_corrected_final.json": "5b516162147ff3893fbfa5ffe92222b7a9df5a69e77119d45b9824a3be7a5339"
+  },
+  "new_runner_sha256": "718db99663ecf4e2ac785140ed1c23ce00a334d6991363d088de6b4d59a7b2a8",
+  "model_names": [
+    "weighted_nb_standalone",
+    "adaptive_weighted_nbem_standalone"
+  ],
+  "model_settings": {
+    "weighted_nb_standalone": "Original WeightedCategoricalNB(alpha=1.0, random_state=outer_seed), X_disc",
+    "adaptive_weighted_nbem_standalone": "Original AdaptiveWeightedNBEM(temperature=1.0, lambda_entropy=0.5), NBEM data views"
+  },
+  "outer_split_source": "recorded nbem_prop test_indices for each original dataset/seed/fold",
+  "preprocessing": "original NBEMPreprocessor(n_bins=5), fit on outer train only",
+  "seeds": [
+    13,
+    21,
+    42,
+    87,
+    123
+  ],
+  "datasets": [
+    "abalone",
+    "bank_marketing",
+    "car_evaluation",
+    "cardiotocography",
+    "chronic_kidney_disease",
+    "cirrhosis_patient_survival_prediction_dataset_1",
+    "credit_approval",
+    "diabetes_130_us_hospitals_for_years_1999_2008",
+    "dry_bean_dataset",
+    "ecoli",
+    "glass_identification",
+    "haberman_s_survival",
+    "heart_disease",
+    "heart_failure_clinical_records",
+    "hepatitis",
+    "ilpd_indian_liver_patient_dataset",
+    "internet_advertisements",
+    "mushroom",
+    "predict_students_dropout_and_academic_success",
+    "productivity_prediction_of_garment_employees"
+  ],
+  "max_folds": 0,
+  "partial_smoke": false,
+  "reference_dataset_sha256": {
+    "abalone": "d37bfc2a5c8b3a0b6c99908075b1e2728b5571d48a24a930269528be6d79ab26",
+    "bank_marketing": "b21fff4949760b8617740274eb4b8550dc1334344f358fb54d374ee545b6bda6",
+    "car_evaluation": "a8f710ac98631e5b1dd400406887901772dfc0a6564d6499465e044dddfbaacf",
+    "cardiotocography": "c9d5a356c8e5d0ec48ac69d5041e59d6b4e77e42e7852cec46d022902002cee6",
+    "chronic_kidney_disease": "103e7d2a75759fa260c40c0c4fca18338cc420dc055b8a42a1e5289333c6862a",
+    "cirrhosis_patient_survival_prediction_dataset_1": "84f99516a59deed0c621b042fa0997e8e283d0bad89eab9761f563af9c6f088b",
+    "credit_approval": "2b1dda58aee6d1f86f8fda65037dd98827a5f2faee7deb9497da9ed308cda1f1",
+    "diabetes_130_us_hospitals_for_years_1999_2008": "a5a559ccd1edbdd4cb43a9ba968418b087cbd2f9e7e26c9bb74d1cb9a0b6a3f6",
+    "dry_bean_dataset": "7213b497bb27f9ad8966c0c718709b3eb44c2a178941281ff5aadee4e151c190",
+    "ecoli": "353bf415fa2691c5f6e2165c10420bfc426b910cbf8eb76b6c0a45e8f52c826e",
+    "glass_identification": "738d764c9499ca6e75bb2dec92dc096e3d945c66703bfc585682829f00a16192",
+    "haberman_s_survival": "35ff0874673802c9436c1fecdf043d5158ca1d895da3b52e474b4ee53013f2b6",
+    "heart_disease": "b7d370567c8e93fbd24e8c3063c2e60e6f607a5c9195e66853f41278f2681fc0",
+    "heart_failure_clinical_records": "676f52cec14eba9a9f45d83dd88d543d9b9864b7fb6b8e788b629eab467d29e1",
+    "hepatitis": "ab971d40d4fd7f686f09c9850d8e18102de13d06dc88f70d3472eb9564a6de41",
+    "ilpd_indian_liver_patient_dataset": "4c460a527482cc9ba3d10c685d38aaf4c302550c5d3e015e745156bb916dc4ff",
+    "internet_advertisements": "dc71662863e9ac222d7f5ed74a9d9a921bd97a2ebf8c5f1346c6cde2acc7b643",
+    "mushroom": "3e8c9fb553172e8630d71bc21567d15cf7c69facaf24171f86b8cad78f1f5e9d",
+    "predict_students_dropout_and_academic_success": "69bbe7b095fd5c51215339a1e0034d4c53f378a4ec7a2092c7cfa1ea576f1dbb",
+    "productivity_prediction_of_garment_employees": "c9b7540604b3e4d35f32eea80f209922f126fbbd5dd7d252f77a38b9ebb59df1"
+  },
+  "python_runtime": "3.10.11",
+  "package_versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2"
+  },
+  "results_not_ready_until_validation": true
+}

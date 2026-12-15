@@ -1,0 +1,33 @@
+{
+  "validation_success": true,
+  "is_complete_20_dataset_five_seed_study": true,
+  "original_fold_records_validated": 7640,
+  "new_standalone_fold_records_validated": 1910,
+  "all_model_fold_records_validated": 9550,
+  "outer_folds_per_model_all_seeds": 955,
+  "models": [
+    "hybrid_corrected",
+    "matched_no_type_proxy",
+    "generic_stack",
+    "no_dependency",
+    "no_adaptive",
+    "no_mlp",
+    "nbem_prop",
+    "random_forest",
+    "weighted_nb_standalone",
+    "adaptive_weighted_nbem_standalone"
+  ],
+  "datasets": 20,
+  "seeds": [
+    13,
+    21,
+    42,
+    87,
+    123
+  ],
+  "data_sha256_verified": true,
+  "exact_heldout_indices_reused": true,
+  "original_manifest_sha256": "621253b0b2876c8cae140a27a7c55bb657ad68d2bee92f19edef3fe16cebb72e",
+  "new_run_manifest_sha256": "8f7ab60b8c3f631fc43cdd23caf829e19e838304c206c7a54c9a859102fb33cd",
+  "note": "Independent held-out record consistency, not a new training run or AutoTFS validation."
+}

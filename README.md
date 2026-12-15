@@ -2,131 +2,127 @@
 
 ## Reproducibility repository
 
-This repository provides the source code, recorded experimental configuration, validation utilities, and statistical results for a corrected hybrid Naive Bayes enrichment (NBEM) study on mixed-type classification. The evaluated protocol comprises **20 datasets**, **five random seeds**, and **eight methods**, producing **7,640 held-out fold records**. The source files of the original experimental run are preserved byte-for-byte and identified by SHA-256 digests in `provenance/run_manifest_public.json`.
+This repository contains the scientific implementations, recorded experimental configuration, fold-level predictions, validation software and statistical results for **ten methods on 20 mixed-type datasets under five seeds (13, 21, 42, 87, 123)**. The evaluated protocol produced **9,550 held-out fold records**: 7,640 from the original corrected eight-model run and 1,910 from two independently evaluated standalone NB-family models. The supplementary models use the **exact outer test indices** stored in the original run, allowing paired comparisons on identical held-out observations.
 
-The results and comparisons below are specific to the recorded five-seed protocol. This repository does not establish that the proposed Hybrid method is the best classifier in general.
+Scientific sources are identified by the recorded SHA-256 digests in `provenance/run_manifest_public.json` and `provenance/run_manifest_additions.json`. The original eight-model results, code and source data were **not altered** when the two standalone models were added.
 
-### Experimental design
+### Experimental protocol
 
 | Attribute | Recorded setting |
 |---|---|
-| Datasets | 20 processed datasets; SHA-256 reference digests in `provenance/dataset_hashes.json` |
-| Seeds | 13, 21, 42, 87, 123 |
-| Methods | `hybrid_corrected`, `matched_no_type_proxy`, `generic_stack`, `no_dependency`, `no_adaptive`, `no_mlp`, `nbem_prop`, `random_forest` |
-| Outer evaluation | Stratified or group-aware cross-validation, up to 10 folds per dataset and seed; fewer where required by the recorded protocol |
-| Stacking | Three-fold inner out-of-fold (cross-fitted) meta-features |
-| MLP | Two hidden layers of 128 and 64 neurons; 300 maximum iterations; nominal features one-hot encoded |
-| Group handling | Group-aware patient splitting for the Diabetes dataset; internal random MLP early-stopping split disabled |
-| Statistical unit | Each dataset contributes one paired mean per method; fold and seed replicates are averaged within datasets before comparisons |
-| Significance | Two-sided paired Wilcoxon signed-rank tests; Holm adjustment across seven comparisons separately for each F1 metric |
-| Uncertainty | Descriptive bootstrap intervals for paired dataset-level mean differences, 5,000 resamples |
-| Reference environment | Python 3.10.11; scikit-learn 1.7.2, NumPy 2.2.6, pandas 2.3.3, SciPy 1.15.3 |
+| Datasets | 20 recorded processed CSV datasets; original SHA-256 inventory in `provenance/dataset_hashes.json` |
+| Random seeds | 13, 21, 42, 87, 123 |
+| Outer evaluation | Stratified or group-aware cross-validation; 955 outer folds per model across all datasets and seeds (fewer than ten folds on datasets requiring that protocol) |
+| Corrected Hybrid stacking | Three-fold inner out-of-fold meta-features; two-hidden-layer MLP (128 and 64 neurons, max 300 iterations); one-hot nominal features |
+| Grouped Diabetes | Patient-aware outer splitting, with the recorded group-separation safeguards |
+| Standalone additions | Original `WeightedCategoricalNB` on discretized inputs, and original `AdaptiveWeightedNBEM` on NBEM-preprocessed inputs; outer training-only preprocessing |
+| Statistical unit | Dataset-level paired means after averaging folds within seed and then seeds within dataset |
+| Inference | Two-sided paired Wilcoxon signed-rank test; Holm adjustment for **nine Hybrid-versus-comparator tests per metric** in the ten-model analysis |
+| Bootstrap intervals | 5,000 descriptive bootstrap resamples over the 20 paired dataset differences |
+| Reference environment | Python 3.10.11; scikit-learn 1.7.2; NumPy 2.2.6; pandas 2.3.3; SciPy 1.15.3 |
 
-The precise preprocessing, model settings, splitting strategy, and randomization are defined in the recorded source modules and manifest rather than inferred from this summary.
+The exact model implementations, preprocessing, randomization and other settings are in `code/` and the original run manifests. The two additional methods are single estimators, not new Hybrid or MLP retrainings.
 
-### Recorded performance
+### Evaluated methods and results
 
-Equal-weight dataset means across the five-seed study:
+Equal-weight means over the 20 datasets in the validated five-seed protocol:
 
-| Method | Weighted F1 | Macro F1 |
+| Method | Weighted-F1 | Macro-F1 |
 |---|---:|---:|
 | Random Forest | 0.787447 | 0.694192 |
 | Matched no-type proxy | 0.777332 | 0.674657 |
 | Generic stacking | 0.776864 | 0.674209 |
-| Corrected Hybrid NBEM | 0.774429 | 0.670238 |
+| **Corrected Hybrid NBEM** | **0.774429** | **0.670238** |
 | No adaptive branch | 0.769340 | 0.662797 |
 | No dependency branch | 0.767216 | 0.662172 |
 | No MLP | 0.752919 | 0.630085 |
+| Adaptive Weighted NBEM (standalone) | 0.708498 | 0.600194 |
 | NBEM-prop | 0.708112 | 0.600795 |
+| Weighted NB (standalone) | 0.660412 | 0.468017 |
 
-The corrected Hybrid method outperforms `nbem_prop` in both reported F1 averages. It does **not** outperform generic stacking or Random Forest in their overall means. Full-precision metrics and per-dataset comparisons are provided in `results/summary/`, including accuracy, logarithmic loss, multiclass Brier score, ECE, paired Wilcoxon tests, Holm-adjusted p-values, and bootstrap intervals.
+The corrected Hybrid improves upon the standalone NB-family controls in the recorded experimental setting, but does **not** have the highest overall mean among all evaluated models. In particular, it does not exceed generic stacking or Random Forest in the overall F1 means. The standalone Adaptive Weighted NBEM model does **not** establish a statistically significant advantage over the measured NBEM-prop comparator.
 
-### Repository contents
+The statistical family of the full ten-model analysis contains nine pre-specified Hybrid-versus-other-method comparisons per F1 metric. The earlier eight-model study used seven comparisons per F1 metric; hence the earlier and updated Holm-adjusted p-values are not interchangeable. The original tables are preserved in `results/summary/`, while the complete validated ten-model tables reside in `results/ten_model/`.
 
-| Location | Contents |
+### Repository structure
+
+| Location | Recorded content |
 |---|---|
-| `code/` | Five original, run-hashed scientific source/configuration files; analysis and validation implementation |
-| `tests/` | Unit tests for the model and archive procedures |
-| `scripts/` | Independent raw-result auditing, archive integrity checking, statistical verification and figure generation |
-| `provenance/` | Run metadata, recorded dataset/source hashes, and original server validation report |
-| `results/summary/` | Observed dataset-level, overall and paired statistical tables |
-| `results/figures/` | Figures generated from the observed result tables |
-| `assets/data/` | Distribution location for versioned original dataset archives, subject to source licensing and privacy restrictions |
-| `assets/results/` | Distribution location for original held-out fold records, in a three-volume RAR archive |
+| `code/` | Original five run-hashed scientific sources, original validation code, standalone runner and ten-model validator |
+| `tests/` | Tests for original modeling and the two standalone additions |
+| `scripts/` | Source-integrity checks, original RAR archive restoration, additional ZIP restoration, summary verification, and figure regeneration |
+| `provenance/` | Original run manifest/hash information, new standalone run manifest, both recorded validation reports |
+| `results/summary/` | **Unchanged** eight-model summary and original seven-comparison-per-metric statistics |
+| `results/ten_model/` | Validated ten-model per-seed/per-dataset summaries and **nine-comparison-per-metric** statistics |
+| `results/figures/` | Original eight-model figures and extended ten-model figures |
+| `assets/data/local_data.rar` | Original 20 processed CSV datasets |
+| `assets/results/REPAIRED_FIVE_SEEDS_20261107.part*.rar` | Original 7,640 fold-level JSON records (three-volume RAR) |
+| `assets/results/ADDITIONAL_TWO_STANDALONE_20261215.rar` | Original 1,910 fold-level JSON records from the additional standalone run (one RAR) |
+| `assets/results/additional_two_standalone_archives.json` | Original RAR SHA-256 and SHA-256 inventory for all 1,918 original files |
 
-Two run-hashed scientific dependencies retain their historical filenames (`run_stage1_compat.py` and `nbem_article_experiments_v4_EXACT_USED.py`) because those are the actual modules imported by the evaluated runner. Their presence does not imply that historical experimental results are pooled into this study.
+Two original scientific modules retain historical filenames because they are imported by the recorded experiment. Historical experimental results are not pooled into the new protocol.
 
-### Verification of the supplied source code and summary statistics
+### Verify the recorded code and statistical results
 
-Using Python 3.10.11 and the pinned environment:
+After installing the pinned environment in `requirements.txt`, from the repository root:
 
 ```bash
-python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
+python scripts/verify_delivery.py
 python scripts/verify_summary_only.py
+python scripts/verify_ten_model_summary.py
 ```
 
-These checks verify the original scientific source hashes and reproduce the recorded summary statistics. They do **not** constitute independent re-training or verification of individual held-out predictions.
+These tests verify source integrity, the original eight-model results, the ten-model aggregation and pairwise statistical calculations. They do **not** retrain all estimators.
 
-### Verification of original fold-level results
+### Verify and restore the actual held-out predictions
 
-The released assets are the **original archives of the recorded experiment**:
-
-- `assets/data/local_data.rar` (20 processed CSV datasets).
-- `assets/results/REPAIRED_FIVE_SEEDS_20261107.part1.rar`, `.part2.rar`, and `.part3.rar` (one multi-volume RAR archive containing the original 7,640 fold JSON records and run reports).
-
-The exact byte sizes and SHA-256 checksums of all four RAR files are embedded in `scripts/artifact_archives.py`. The archive index from a different ZIP-packaging procedure is **not** required. To authenticate the downloaded archives without extracting them:
+The original eight-model results use a three-volume RAR archive. The additional standalone results use a single original RAR archive. Both are authenticated by exact original-archive SHA-256 checksums.
 
 ```bash
 python scripts/artifact_archives.py verify-archives
-```
-
-To extract the original records and datasets to standardized locations, **WinRAR, UnRAR, or 7-Zip** must be installed and available to the restoration tool (no model fitting occurs):
-
-```bash
+python scripts/restore_two_standalone.py verify
 python scripts/artifact_archives.py restore --destination workspace
-python scripts/audit_real_results.py --results-root workspace/results/five_seed --data-root workspace/data
+python scripts/restore_two_standalone.py restore --destination workspace
 ```
 
-On Windows, the extractor can be located automatically in common `Program Files` installation paths. Run the restore command from the repository root; all three result RAR parts must remain together in `assets/results/`. The restoration tool reads `part1.rar` and automatically uses parts 2 and 3. It checks the original manifest digest, the five scientific source digests, all 20 dataset digests, the 7,640-fold inventory, and the statistical table digests before it moves the restored files into `workspace/`. The subsequent audit independently recalculates saved prediction metrics and statistical comparisons; it does **not** re-train models.
+Restoration of either RAR archive requires WinRAR, UnRAR, or 7-Zip. The `verify` commands authenticate the archive bytes without extraction; the `restore` commands validate extracted source files against individual SHA-256 hashes. The original run is restored into `workspace/results/five_seed`, and the standalone additions into `workspace/results/additional_two_standalone`; the 20 processed datasets are restored into `workspace/data`.
 
-The initial code-package hash inventory (`DELIVERY_SHA256.csv`) predates a correction to these two maintenance scripts and this README. For unchanged code and records, including the five experiment source files, run:
+For independent recomputation of the observed fold metrics, exact matching against the original held-out indices and full ten-model statistical analysis:
 
 ```bash
-python scripts/verify_delivery.py
-python scripts/verify_summary_only.py
+python code/validate_and_analyze_two.py --reference workspace/results/five_seed --additional workspace/results/additional_two_standalone --data-root workspace/data
 ```
 
-`verify_delivery.py` recognizes harmless CRLF/LF conversion of non-scientific text, while comparing all five scientific source files against their exact original-run hashes without normalization.
+This command recalculates the recorded ten-model tables from the **9,550 held-out fold records**. It is a validation/analysis operation, **not** model fitting. The original eight-model data and new additions are linked by source hash, dataset hash and the original test indices.
 
-For complete fold-index and inner out-of-fold proof reconstruction, using the original scikit-learn 1.7.2 environment:
+### Re-execute the experiment (optional, computationally expensive)
+
+The original eight methods:
 
 ```bash
-python code/nbem_fast_validate_analyze.py --input workspace/results/five_seed --data-root workspace/data --output workspace/reverified --seeds 5
+python code/run_repaired.py --data-root workspace/data --output workspace/retrained_eight --datasets all --models hybrid_corrected,matched_no_type_proxy,generic_stack,no_dependency,no_adaptive,no_mlp,nbem_prop,random_forest --seeds 13,21,42,87,123 --outer-folds 10 --inner-folds 3 --mlp-iter 300 --n-bins 5 --max-mlp-features 100000
 ```
 
-Exact fold-index regeneration can differ with scikit-learn versions. The original server validation reported 7,640 of 7,640 records verified, complete coverage for the specified five seeds, and no reported errors. Full independent retraining of the entire five-seed study was **not** performed as part of the repository packaging audit.
-
-### Independent re-training
-
-The full experimental protocol can be re-executed with the original CSVs:
+The additional standalone methods use recorded original outer splits (and therefore require restored original fold records):
 
 ```bash
-python code/run_repaired.py --data-root workspace/data --output workspace/new_training_run --datasets all --models hybrid_corrected,matched_no_type_proxy,generic_stack,no_dependency,no_adaptive,no_mlp,nbem_prop,random_forest --seeds 13,21,42,87,123 --outer-folds 10 --inner-folds 3 --mlp-iter 300 --n-bins 5 --max-mlp-features 100000
+python code/run_two_standalone.py --reference workspace/results/five_seed --data-root workspace/data --output workspace/retrained_standalone
 ```
 
-This is computationally expensive. Re-generated predictions can vary across BLAS implementations, hardware and software configurations; the original read-only records are the reference for exact comparison. New experiment output directories should not overwrite the original records.
+Full re-training is computationally expensive; new output paths should not overwrite the supplied observed records. Exact floating-point repeatability can depend on operating system, library versions and numerical backends.
 
-### Figure regeneration
+### Regenerate figures
 
 ```bash
 python scripts/make_figures.py --summary results/summary --output results/figures
+python scripts/make_ten_model_figures.py --summary results/ten_model --output results/figures
 ```
 
-### Interpretation and limitations
+### Interpretation and methodological limitations
 
-- `nbem_prop` is the measured proportion-weighted **proxy** and is **not** a validated reproduction of the original NBEM procedure with AutoTFS.
-- The generic stacking comparison is not a strictly parameter-count-matched control. Therefore the source of the Hybrid performance difference cannot be unambiguously attributed to the NBEM-specific component.
-- The recorded study uses **five**, not twenty, seeds. The source manifest's `pilot: true` label reflects that original wider plan; the recorded five-seed protocol itself is complete.
-- Performance comparisons are descriptive and statistical only for the reported datasets and protocol, not claims of universal superiority.
-- Dataset redistribution and privacy rights must be established separately. Source data availability and permission to republish are not equivalent.
+- `nbem_prop` is the recorded proportion-weighted *proxy*. It is **not** a validated reproduction of the original NBEM procedure with AutoTFS.
+- The generic stacking benchmark is not a strictly parameter-count-matched control; specific gains cannot be attributed exclusively to the NBEM-specific structure.
+- Five recorded seeds were executed, not twenty. The original run manifest's `pilot: true` label refers to an earlier wider execution plan; the reported five-seed protocol is complete.
+- The addition of two standalone NB-family controls strengthens the direct evaluation within the NB/NBEM family but does not establish universal superiority of the corrected Hybrid method.
+- The stored results are observed measurements of the recorded protocol, not simulated or synthetic experimental outcomes. Unit tests may use synthetic fixtures to validate software behavior; those fixtures are not used for the empirical results.
